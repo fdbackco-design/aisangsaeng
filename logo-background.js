@@ -9,18 +9,31 @@ function canCreateWebGL() {
   }
 }
 
-if (!container || window.innerWidth < 768 || !canCreateWebGL()) {
-  // Skip quietly on mobile, missing markup, or missing WebGL.
+function showStill() {
+  if (!container) return;
+  const mobile = window.innerWidth < 768;
+  container.style.backgroundImage = 'url("./images/sangsaeng-symbol.png")';
+  container.style.backgroundRepeat = 'no-repeat';
+  container.style.backgroundPosition = mobile ? '70% 38%' : '72% 50%';
+  container.style.backgroundSize = mobile ? 'min(92vw, 440px)' : 'min(38vw, 520px)';
+}
+
+if (!container) {
+  // Skip quietly when markup is missing.
+} else if (!canCreateWebGL()) {
+  showStill();
 } else if (typeof requestIdleCallback === 'function') {
   requestIdleCallback(() => {
     init().catch((err) => {
       console.warn('[SANGSAENG] 3D logo background skipped:', err);
+      showStill();
     });
   }, { timeout: 1500 });
 } else {
   setTimeout(() => {
     init().catch((err) => {
       console.warn('[SANGSAENG] 3D logo background skipped:', err);
+      showStill();
     });
   }, 200);
 }
@@ -29,9 +42,10 @@ async function init() {
   const THREE = await import('three');
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const narrow = window.innerWidth < 768;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, narrow ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -50,7 +64,8 @@ async function init() {
   key.position.set(0, 6, 0);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  const shadowSize = narrow ? 1024 : 2048;
+  key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.bias = -0.0015;
   key.shadow.normalBias = 0.02;
   const sc = key.shadow.camera;
@@ -83,7 +98,13 @@ async function init() {
 
     const visibleHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
     const visibleWidth = visibleHeight * camera.aspect;
-    pivot.position.x = visibleWidth * 0.12;
+    if (width < 768) {
+      pivot.position.set(visibleWidth * 0.05, -visibleHeight * 0.06, 0);
+      pivot.scale.setScalar(0.78);
+    } else {
+      pivot.position.set(visibleWidth * 0.12, 0, 0);
+      pivot.scale.setScalar(1);
+    }
   }
 
   function tick() {
@@ -118,6 +139,7 @@ async function init() {
     console.warn('[SANGSAENG] Failed to load sangsaeng_logo_stone.glb', err);
     renderer.dispose();
     renderer.domElement.remove();
+    showStill();
     return;
   }
 
@@ -145,6 +167,7 @@ async function init() {
   const maxSide = Math.max(size.x, size.y, size.z, 1e-6);
   model.scale.setScalar(2 / maxSide);
   pivot.add(model);
+  container.style.backgroundImage = 'none';
 
   if (reducedMotion.matches) pivot.rotation.y = 0;
   renderer.render(scene, camera);
