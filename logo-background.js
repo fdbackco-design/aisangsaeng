@@ -87,17 +87,11 @@ async function init() {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clock = new THREE.Clock();
+  let layoutWidth = 0;
 
-  function resize() {
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    if (!width || !height) return;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-
+  function placePivot(width, height) {
     const visibleHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
-    const visibleWidth = visibleHeight * camera.aspect;
+    const visibleWidth = visibleHeight * (width / height);
     if (width < 768) {
       pivot.position.set(visibleWidth * 0.05, -visibleHeight * 0.06, 0);
       pivot.scale.setScalar(0.78);
@@ -105,6 +99,22 @@ async function init() {
       pivot.position.set(visibleWidth * 0.12, 0, 0);
       pivot.scale.setScalar(1);
     }
+  }
+
+  function resize() {
+    const width = Math.round(container.clientWidth);
+    const height = Math.round(container.clientHeight);
+    if (!width || !height) return;
+    // Mobile URL bars change height on the first scroll. Ignore that jitter so
+    // the logo does not jump in size; only relayout on a real width change.
+    if (layoutWidth && Math.abs(width - layoutWidth) < 2) return;
+    layoutWidth = width;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = `${width}px`;
+    renderer.domElement.style.height = `${height}px`;
+    placePivot(width, height);
   }
 
   function tick() {
