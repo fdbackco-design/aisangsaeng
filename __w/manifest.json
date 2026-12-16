@@ -1,0 +1,34 @@
+{
+  "version": "opal-b-front-20261006",
+  "source": "source-front.png",
+  "sourceSha256": "f80e4b48e72ca95b8eb6eb288c8db4713021f1ba7e71b219a71929767e549ae5",
+  "pointCount": 11505,
+  "strideFloats": 12,
+  "pointsSha256": "2e914f23f33bb7106ae3cb5f3777a9d7d481d4c9b4b08364fe8eced417fd58bc",
+  "depthSha256": "a4e8c32f12c428fa63abffb3feb129e2416aa9e6c6c194a84e767614c2f4270b",
+  "model": "depth-anything/Depth-Anything-V2-Small-hf",
+  "modelRevision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+  "license": "Apache-2.0",
+  "depthType": "estimated relative inverse depth; larger is nearer",
+  "depthScale": 0.72,
+  "representation": "2.5D source-colored point portrait; not a closed 3D head or accurate lip-sync rig",
+  "eyes": [
+    -0.36,
+    0.1656,
+    0.3768,
+    0.1656
+  ],
+  "mouth": [
+    0.0,
+    -0.5688
+  ],
+  "sourceGeneration": "built-in image_gen; user selected concept B on 2026-10-06",
+  "generationPrompt": "front-edit-prompt.txt",
+  "sourceSize": [
+    1254,
+    1254
+  ],
+  "sampleSpacing": 0.016666666666666666,
+  "mouthRig": "local lip/jaw open/round/wide/closure morphs; no synthetic mouth interior; not a full 3D facial rig",
+  "runtime": "No ML model or model weights are served to the browser."
+}

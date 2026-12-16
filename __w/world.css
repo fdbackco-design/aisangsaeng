@@ -1,0 +1,282 @@
+/* 상생 월드 2차. 덧입힘: 사이트 첫 화면(#hero)만 바꾼다. 상자·유리·알약·안내 문구 없음. 버튼·글자는 사이트 클래스 그대로. */
+@property --ax{syntax:'<length>';inherits:true;initial-value:720px}
+@property --ay{syntax:'<length>';inherits:true;initial-value:1600px}
+@property --ar{syntax:'<length>';inherits:true;initial-value:1000px}
+html.w-on,html.w-on body{overflow:hidden;height:100%}
+/* 홈 구역은 main>div[data-world]>section 이라 main>section으로는 안 잡혀, 월드 아래 구역(로고 띠 등)이 화면 높이가 낮을 때 바닥에 비쳤다. */
+html.w-on main>section:not(#hero),html.w-on [data-world]>section:not(#hero),html.w-on footer{display:none!important}
+#world{--e:cubic-bezier(.72,0,.18,1);--color-surface:#0b131c;--color-orb-active:#f4f8ff;--color-accent:#6fd3cc;
+  position:relative;height:calc(100svh - var(--hdr,115px));overflow:clip;background:#000;isolation:isolate;color:var(--ds-color-ink,#fff);
+  transition:--ax 1.3s var(--e),--ay 1.3s var(--e),--ar 1.3s var(--e)}
+#world .stage{position:absolute;inset:0;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform 1.1s cubic-bezier(.16,1,.3,1),opacity .6s ease}
+#world.lum .stage{transition:transform 1s cubic-bezier(.7,0,.84,0),opacity .5s ease .5s}
+#world .sky{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform 1.3s var(--e),opacity .8s}
+/* 사이트 .glow 그대로를 대기(행성 가장자리 빛)로: 오브 둘레 띠만 보이게 가린다 */
+#world .atmo{position:absolute;inset:0;background:transparent;
+  -webkit-mask-image:radial-gradient(circle at var(--ax) var(--ay),transparent calc(var(--ar) - 90px),#000 calc(var(--ar) + 6px),rgba(0,0,0,.35) calc(var(--ar) + 120px),transparent calc(var(--ar) + 380px));
+  mask-image:radial-gradient(circle at var(--ax) var(--ay),transparent calc(var(--ar) - 90px),#000 calc(var(--ar) + 6px),rgba(0,0,0,.35) calc(var(--ar) + 120px),transparent calc(var(--ar) + 380px));
+  transition:opacity .8s}
+#world .atmo:before{animation:none}
+#world .orb{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transition:transform 1.3s var(--e),opacity .9s ease;will-change:transform}
+#world .orb canvas{display:block;width:100%;height:100%}
+#world .hit{position:absolute;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%);z-index:2}
+#world .hit:focus-visible{outline:2px solid #fff;outline-offset:6px}
+#world .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+/* 첫 화면 글자(사이트 원래 요소를 옮겨 씀) */
+#world .title{position:absolute;left:0;right:0;top:0;display:grid;justify-items:center;z-index:3;transition:opacity .6s,transform 1.2s var(--e)}
+#world .title .growth-inner{padding-top:64px}
+#world .title .type-prompt{cursor:pointer}
+#world .title .lumen-mark{display:block;width:32px;height:32px;flex:none}
+/* 이웃 오브 이름: 글자와 가는 선만 */
+#world .lab{position:absolute;display:flex;align-items:center;gap:14px;border:0;background:none;padding:0;color:inherit;cursor:pointer;white-space:nowrap;transition:transform 1.3s var(--e),opacity .9s ease,filter 1.3s var(--e);will-change:transform;z-index:3}
+#world .lab:before{content:"";display:block;width:40px;height:1px;background:rgba(255,255,255,.4)}
+#world .lab.l{flex-direction:row-reverse}
+#world .lab b{color:rgba(255,255,255,.5);font-weight:700;font-size:12px;letter-spacing:.14em}
+/* 지평선 위 이름 */
+#world .go{position:absolute;left:max(64px,calc((100% - 1232px)/2));display:grid;justify-items:start;gap:14px;z-index:3;transition:opacity .5s}
+#world .go .k{color:rgba(255,255,255,.55);letter-spacing:.2em}
+#world .nav{position:absolute;left:0;right:0;top:26px;display:flex;justify-content:center;gap:36px;z-index:4;transition:opacity .5s}
+#world .nav button{border:0;background:none;padding:0 0 10px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+#world .nav button.on{color:#fff;border-color:#fff}
+#world .back{position:absolute;left:max(40px,calc((100% - 1232px)/2));top:28px;z-index:6;border:0;background:none;padding:0;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#world[data-s=in] .back,#world[data-s=deep] .back,#world[data-s=wiki] .back{opacity:1;pointer-events:auto;transition:opacity .5s ease .9s}
+#world:not([data-s=home]) .title{opacity:0;transform:translateY(-60px) scale(1.25);pointer-events:none}
+#world:not([data-s=home]) .lab,#world:not([data-s=home]) .go{opacity:0;pointer-events:none}
+#world[data-s=deep] .nav,#world[data-s=lumen] .nav{opacity:0;pointer-events:none}
+/* 사업 상세에서 내리면 글과 구체가 위 탭 줄(← 사업 분야·사업 탭) 밑으로 지나간다. 탭 줄 뒤에 검은 띠를 깔아 겹쳐 보이지 않게 한다(재환님 12-14).
+   맨 위(--sp 0)에서는 띠가 없어 처음 화면은 그대로, 조금만 내려도 띠가 차오른다. 띠는 .biz(z 3) 위, 탭 줄(z 4·6) 아래. */
+#world:before{content:"";position:absolute;left:0;right:0;top:0;height:118px;z-index:4;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,#000 0,#000 66px,rgba(0,0,0,.72) 86px,transparent 118px)}
+#world[data-s=in]:before{opacity:min(1,calc(var(--sp,0) * 10))}
+/* 들어간 장면: 큰 제목 + 글 */
+#world .scene{position:absolute;left:max(64px,calc((100% - 1232px)/2));top:50%;width:540px;transform:translateY(-46%);opacity:0;visibility:hidden;transition:opacity .4s,transform .5s,visibility 0s .5s;z-index:3}
+#world .scene.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .7s ease .9s,transform .9s cubic-bezier(.2,.7,.2,1) .9s,visibility 0s .9s}
+#world .scene .k{color:rgba(255,255,255,.55);letter-spacing:.2em;margin:0 0 16px}
+#world .scene h2{margin:0 0 22px}
+#world .scene p.d{color:rgba(255,255,255,.76);margin:0 0 30px;max-width:480px}
+#world .scene dl{margin:0 0 34px}
+#world .scene dl div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+#world .scene dl div:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+#world .scene dt{font-weight:600}#world .scene dd{margin:0;color:rgba(255,255,255,.7)}
+#world .scene .nums{display:flex;gap:44px;margin:0 0 34px}
+#world .scene .nums span{display:block;color:rgba(255,255,255,.6);margin-top:10px}
+#world .scene .row{display:flex;gap:8px}
+/* 사례(Timed Cards): 사진 전체 + 큰 제목·번호 + 다음 사진 줄 */
+#world .deck{position:absolute;inset:0;z-index:4;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#world .deck.on{opacity:1;visibility:visible;transition:opacity .8s ease .5s,visibility 0s .5s}
+#world .deck .bg{position:absolute;inset:0;overflow:hidden}
+#world .deck .bg img,#world .fly img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#world .deck .bg:after,#world .fly:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.5) 42%,rgba(0,0,0,.05) 75%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 40%)}
+#world .deck .txt{position:absolute;left:max(64px,calc((100% - 1232px)/2));top:22%;width:560px;z-index:2}
+#world .deck .txt .k{color:rgba(255,255,255,.6);margin:0 0 18px}
+#world .deck .txt h2{margin:0 0 20px}
+#world .deck .txt p{color:rgba(255,255,255,.8);margin:0 0 32px;max-width:440px}
+#world .deck .txt .t{transition:opacity .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
+#world .deck.swap .txt .t{opacity:0;transform:translateY(24px)}
+#world .deck .row{position:absolute;left:54%;bottom:176px;display:flex;gap:22px;z-index:2}
+#world .deck .c{flex:none;width:186px;height:260px;border:0;padding:0;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .4s;background:#111}
+#world .deck .c img{width:100%;height:100%;object-fit:cover;display:block}
+#world .deck .c:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 45%)}
+#world .deck .c span{position:absolute;left:16px;right:16px;bottom:16px;text-align:left;color:#fff;z-index:1}
+#world .deck .c small{display:block;opacity:.7;margin-bottom:4px}
+#world .deck .c.gone{opacity:0}
+#world .deck .bar{position:absolute;left:54%;right:max(64px,calc((100% - 1232px)/2));bottom:48px;display:flex;align-items:center;gap:26px;z-index:2}
+#world .deck .bar i{flex:1;height:2px;background:rgba(255,255,255,.22);position:relative}
+#world .deck .bar i b{position:absolute;left:0;top:0;bottom:0;background:#fff;transition:width .9s var(--e)}
+#world .deck .no{font-size:88px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;width:2ch}
+#world .fly{position:absolute;z-index:3;overflow:hidden;pointer-events:none;transition:left 1s var(--e),top 1s var(--e),width 1s var(--e),height 1s var(--e),border-radius 1s var(--e)}
+#world .fly:after{opacity:0;transition:opacity 1s}
+#world .fly.big:after{opacity:1}
+/* LUMEN: 앱 점 얼굴(particle.js) 그대로 */
+#world .lumen{position:absolute;inset:0;z-index:5;visibility:hidden;background:#080c12;opacity:0;transition:opacity .4s,visibility 0s .4s}
+#world.lum .lumen{visibility:visible;opacity:1;transition:opacity .3s ease .55s,visibility 0s}
+#world .lumen .face{position:absolute;left:50%;top:36%;height:50%;aspect-ratio:540/620;transform:translate(-50%,-50%);opacity:0;transition:opacity 1s ease}
+#world .lumen .face.show{opacity:1}
+#world .office-particle{position:absolute;inset:0;overflow:hidden;background:transparent}
+#world .office-particle-back{display:none}
+#world .office-particle canvas{position:relative;display:block;width:100%;height:100%}
+#world .office-particle-aura{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 37% 36% at 50% 43%,#d6eaff10 0%,#cfe6ff08 58%,transparent 92%),radial-gradient(ellipse 25% 18% at 50% 25%,#d6eaff10,transparent 90%)}
+#world .lumen .name{position:absolute;left:0;right:0;top:10.5%;text-align:center;font-weight:300;letter-spacing:.62em;text-indent:.62em;color:#f4f8ff;font-size:20px}
+#world .lumen .ask{position:absolute;left:50%;bottom:92px;width:min(640px,calc(100% - 40px));transform:translateX(-50%)}
+#world .lumen .ask .type-prompt{max-width:none}
+#world .lumen .qs{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:0}
+#world .lumen .qs button{border:0;background:none;padding:0 22px;cursor:pointer;border-left:1px solid rgba(255,255,255,.18)}
+#world .lumen .qs button:first-child{border-left:0}
+#world .lumen .close{position:absolute;left:max(40px,calc((100% - 1232px)/2));top:28px;border:0;background:none;padding:0;cursor:pointer}
+#world .lumen .late{opacity:0;transition:opacity .8s ease}
+#world .lumen.ready .late{opacity:1}
+/* 인사이트: 나선 */
+#world .wiki{position:absolute;inset:0;z-index:4;visibility:hidden;pointer-events:none}
+#world .wiki.on{visibility:visible;pointer-events:auto}
+#world .wiki .txt{position:absolute;left:max(64px,calc((100% - 1232px)/2));top:50%;transform:translateY(-50%);width:420px;opacity:0;transition:opacity .5s}
+#world .wiki.on .txt{opacity:1;transition:opacity .8s ease 1.2s}
+#world .wiki .txt .k{color:rgba(255,255,255,.55);letter-spacing:.2em;margin:0 0 16px}
+#world .wiki .txt h2{margin:0 0 22px}
+#world .wiki .txt p.d{color:rgba(255,255,255,.76);margin:0}
+#world .helix{position:absolute;left:66%;top:55%;width:0;height:0;perspective:1500px;perspective-origin:0 0}
+#world .helix .spin{position:absolute;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(calc(var(--k,0) * -30deg)) translateY(calc(var(--k,0) * 36px));transition:transform 1.1s var(--e)}
+#world .hc{position:absolute;left:-100px;top:-130px;width:200px;height:260px;border:0;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;color:#000;text-align:left;
+  transform:rotateY(calc(var(--i) * 30deg)) translateZ(400px) translateY(calc(var(--i) * -36px));background:#f2f2f2;opacity:0;transition:opacity .5s,filter .8s}
+#world .wiki.shown .hc.back{opacity:.22}#world .wiki.shown .hc.back:not(.ph){opacity:0}#world .hc.back span{opacity:0}#world .hc span,#world .hc img{transition:opacity .6s}
+#world .wiki.shown .hc{opacity:1}#world .wiki.shown .hc.far{opacity:0;pointer-events:none}
+#world .hc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#world .hc span{position:absolute;left:16px;right:16px;bottom:16px;display:grid;gap:6px}
+#world .hc.ph{color:#fff}#world .hc.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.94) 0,rgba(0,0,0,.88) 34%,transparent 68%)}
+#world .hc.ph span{z-index:1}
+#world .hc.red{background:var(--ds-color-glow-red,#e8432a);color:#fff}
+#world .hc b{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+#world .hc.ph b{font-size:22px}
+#world .hc small{opacity:.7}
+#world .hc em{font-style:normal;font-size:13px;line-height:1.45;opacity:.85}
+/* 휴대폰 */
+@media (max-width:640px){
+  #world .title .growth-inner{padding-top:60px} /* 휴대폰: 사업 탭 줄(위 14px, 높이 29px) 아래로 '주식회사 상생'을 내린다. 28px이면 탭 밑줄과 겹쳤다(12-14 전수 검수) */
+  #world .lab{display:none}
+  #world .nav{justify-content:flex-start;overflow-x:auto;padding:0 20px;gap:24px;top:14px;scrollbar-width:none}
+  #world .go{left:20px;bottom:28px}
+  #world .back{top:52px}
+  #world .scene{left:20px;right:20px;width:auto;top:auto;bottom:70px;transform:translateY(16px)}
+  #world .scene.on{transform:none}
+  #world .scene h2{margin-bottom:12px}
+  #world .scene p.d{margin-bottom:18px}
+  #world .scene dl{margin-bottom:20px}#world .scene dl div{grid-template-columns:110px 1fr;padding:10px 0}
+  #world .scene .nums{gap:22px;margin-bottom:20px}
+  #world .back{left:20px;top:18px}
+  #world .deck .txt{left:20px;right:20px;width:auto;top:70px}
+  #world .deck .row{left:20px;bottom:96px;gap:12px}
+  #world .deck .c{width:120px;height:170px}
+  #world .deck .bar{left:20px;right:20px;bottom:30px}
+  #world .wiki .txt h2{margin-bottom:10px}#world .wiki .txt p.d{margin-bottom:0}
+  #world .deck .no{font-size:64px}
+  #world .lumen .face{width:340px;height:390px;margin:-195px 0 0 -170px;top:38%}
+  #world .lumen .name{top:9%;font-size:16px}
+  #world .lumen .qs{flex-wrap:wrap;gap:10px 0;bottom:24px;padding:0 10px}
+  #world .lumen .qs button{padding:0 12px}
+  #world .lumen .ask{bottom:110px}
+  #world .lumen .close{left:20px;top:16px}
+  #world .wiki .txt{left:20px;right:20px;width:auto;top:64px;transform:none}
+  #world .helix{left:50%;top:62%;transform:scale(.78)}
+}
+/* 사업 상세(12/11): 구체로 돌고 → 첫 화면 글자가 하나씩 위로 빠지고 → 카메라가 내려가며(하늘 느리게, 구체 빠르게) 아래에서 상세가 3D로 올라온다. 들어가면 이 안에서 스크롤한다. */
+#world .title .growth-inner>*{transition:transform 1s var(--e),opacity .7s ease,filter .7s ease}
+#world .title .growth-inner>*:nth-child(2){transition-delay:.08s}#world .title .growth-inner>*:nth-child(3){transition-delay:.16s}#world .title .growth-inner>*:nth-child(4){transition-delay:.24s}#world .title .growth-inner>*:nth-child(n+5){transition-delay:.3s}
+#world.lift .title .growth-inner>*{animation:none!important;transform:perspective(900px) translate3d(0,-120px,-160px) rotateX(-22deg);opacity:0;filter:blur(10px)}
+#world.lift .title .growth-inner>*:nth-child(1){transition-delay:0s}
+#world.lift .title,#world[data-s=in] .title,#world[data-s=deep] .title{opacity:1;transform:none}
+#world[data-s=home] .title .growth-inner>*{transition-delay:.45s}#world[data-s=home] .title .growth-inner>*:nth-child(2){transition-delay:.55s}#world[data-s=home] .title .growth-inner>*:nth-child(n+3){transition-delay:.65s}
+#world[data-s=home].lift .title .growth-inner>*{transition-delay:0s}
+/* 카메라가 내려간다: 하늘은 위로 느리게 밀리며 살짝 숙이고, 구체는 위로 크게 올라와 오른쪽에 선다(world.js 배치). 스크롤하면 구체가 더 위로·멀리 빠진다 */
+#world[data-s=in] .sky,#world[data-s=deep] .sky{transform-origin:50% 100%;transform:perspective(1200px) rotateX(7deg) translate3d(0,-9%,0) scale(1.16)}
+/* .orbs는 높이가 0이라 % 기준점이 맨 위로 잡혀, 사업 상세를 내리면 구체만 배경 빛보다 위로 줄어들었다. 화면 크기로 깔아 기준점을 배경 빛과 같게 맞춘다(재환님 12-14). */
+#world .orbs{position:absolute;inset:0}
+#world .orbs,#world .atmo{transform-origin:71% 50%}
+#world[data-s=in] .orbs,#world[data-s=in] .atmo{transform:translate3d(0,calc(var(--sy,0px) * -.5),0) scale(calc(1 - var(--sp,0) * .22));opacity:calc(1 - var(--sp,0) * .6)}
+#world .biz{position:absolute;inset:0;z-index:3;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;pointer-events:none;scrollbar-width:none;outline:0;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 96px);mask-image:linear-gradient(180deg,transparent 0,#000 96px);transition:visibility 0s .9s}
+#world .biz::-webkit-scrollbar{display:none}
+#world .biz.on{visibility:visible;pointer-events:auto;transition:visibility 0s}
+#world .biz .sheet{transform-origin:50% 0;transform:perspective(1400px) translate3d(0,62vh,-320px) rotateX(-24deg);opacity:0;
+  transition:transform .8s cubic-bezier(.7,0,.84,0),opacity .5s ease}
+#world .biz.on .sheet{transform:none;opacity:1;transition:transform 1.6s cubic-bezier(.16,1,.3,1) .3s,opacity .9s ease .35s}
+#world .biz.swap .sheet{transform:perspective(1400px) translate3d(0,-40px,-200px) rotateX(10deg);opacity:0;transition:transform .45s ease,opacity .35s ease}
+#world .biz .bh{position:relative;min-height:calc(100svh - var(--hdr,115px));display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:96px max(64px,calc((100% - 1232px)/2)) 96px}
+#world .biz .bh .in{width:540px;max-width:100%}
+#world .biz .k{color:rgba(255,255,255,.55);letter-spacing:.2em;margin:0 0 16px}
+#world .biz .bh h2{margin:0 0 22px}
+#world .biz .bh p.d{color:rgba(255,255,255,.76);margin:0 0 30px;max-width:480px}
+#world .biz .bh dl{margin:0 0 34px}
+#world .biz .bh dl div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+#world .biz .bh dl div:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+#world .biz .bh dt{font-weight:600}#world .biz .bh dd{margin:0;color:rgba(255,255,255,.7)}
+#world .biz .nums{display:flex;gap:44px;margin:0 0 34px}
+#world .biz .nums span{display:block;color:rgba(255,255,255,.6);margin-top:10px}
+#world .biz .row{display:flex;gap:8px;flex-wrap:wrap}
+/* 아래로 내리라는 표시는 내리기 시작하면 사라진다(남아서 구체 빛 위에 선으로 보였음, 재환님 12-14). */
+#world .biz .cue{position:absolute;left:50%;bottom:34px;width:1px;height:56px;background:rgba(255,255,255,.18);overflow:hidden;opacity:calc(1 - var(--sp,0) * 8)}
+#world .biz .cue i{position:absolute;left:0;top:-40%;width:1px;height:40%;background:#fff;animation:bizcue 2.2s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes bizcue{to{top:100%}}
+#world .biz .body{display:grid;gap:140px;padding:40px max(64px,calc((100% - 1232px)/2)) 160px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72) 320px)}
+/* 구역은 화면에 들어올 때 깊은 곳에서 기울어진 채 올라와 선다 */
+#world .biz .blk{transform-origin:50% 0;transform:perspective(1200px) translate3d(0,90px,-220px) rotateX(16deg);opacity:0;transition:transform 1.2s cubic-bezier(.16,1,.3,1),opacity .9s ease}
+#world .biz .blk.v{transform:none;opacity:1}
+#world .biz .rows ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 32px}
+#world .biz .rows li{display:grid;align-content:start;gap:12px;padding:26px 0 8px;border-top:1px solid rgba(255,255,255,.2)}
+#world .biz .rows .n{font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.5)}
+#world .biz .rows h3{margin:0}#world .biz .rows p{margin:0;color:rgba(255,255,255,.68)}
+#world .biz .note{margin:22px 0 0;color:rgba(255,255,255,.5)}
+#world .biz .cases .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#world .biz .cases.n4 .grid{grid-template-columns:repeat(4,1fr)}#world .biz .cases.n1 .grid{grid-template-columns:minmax(0,760px)}
+#world .biz figure{margin:0}
+#world .biz .cases .img{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#111}
+#world .biz .cases .img.tall{aspect-ratio:3/4}
+#world .biz .img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--e)}
+#world .biz figure:hover .img img{transform:scale(1.04)}
+#world .biz .cases figcaption{display:grid;gap:8px;padding:18px 2px 0}
+#world .biz .cases [data-brand] a{display:block;color:inherit;text-decoration:none}#world .biz .cases [data-brand] .bgo{font-style:normal;color:#fff;margin-top:4px}#world .biz .cases [data-brand] a:hover .bgo{text-decoration:underline;text-underline-offset:4px}
+#world .biz .cases small{color:rgba(255,255,255,.5)}#world .biz .cases span{color:rgba(255,255,255,.68)}
+#world .biz .photo .img{aspect-ratio:21/9;border-radius:16px;overflow:hidden}
+#world .biz .photo figcaption{margin-top:14px;color:rgba(255,255,255,.55)}
+#world .biz .proj ul{list-style:none;margin:0;padding:0}
+#world .biz .proj a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 40px;padding:28px 64px 28px 0;border-top:1px solid rgba(255,255,255,.2);color:inherit;text-decoration:none;transition:background .4s}
+#world .biz .proj li:last-child a{border-bottom:1px solid rgba(255,255,255,.2)}
+#world .biz .proj span{color:rgba(255,255,255,.68)}#world .biz .proj small{grid-column:2;color:rgba(255,255,255,.45)}
+#world .biz .proj i{position:absolute;right:8px;top:30px;font-style:normal;font-size:22px;transition:transform .5s var(--e)}
+#world .biz .proj a:hover i{transform:translateX(8px)}
+#world .biz .bend{padding-top:40px}
+#world .biz .bend h2{margin:0 0 30px}
+@media (max-width:640px){
+  #world .biz .bh{align-content:end;padding:44vh 20px 110px}
+  #world .biz .bh dl div{grid-template-columns:110px 1fr;padding:10px 0}
+  #world .biz .nums{gap:22px}
+  #world .biz .body{gap:90px;padding:20px 20px 110px}
+  #world .biz .cases .grid,#world .biz .cases.n4 .grid{grid-template-columns:1fr 1fr;gap:14px}
+  #world .biz .cases:not(.n4) .grid{grid-template-columns:1fr}
+  
+  #world .biz .proj a{grid-template-columns:1fr;padding-right:40px}#world .biz .proj small{grid-column:1}
+  #world[data-s=in] .orbs,#world[data-s=in] .atmo{transform-origin:50% 25%}
+}
+@media (prefers-reduced-motion:reduce){#world .biz .sheet,#world .biz .blk,#world .title .growth-inner>*{transition:none!important}}
+#world .orbs{transition:transform 1.2s var(--e),opacity .8s}#world .atmo{transition:transform 1.2s var(--e),opacity .8s}
+#world[data-s=in] .orbs,#world[data-s=in] .atmo{transition:none}
+@media (max-width:640px){#world[data-s=in] .back,#world[data-s=deep] .back{top:56px}#world .biz{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 60px,#000 130px);mask-image:linear-gradient(180deg,transparent 0,transparent 60px,#000 130px)}}
+/* 상세 → 다른 사업 빠른 전환(world.js swapBiz) */
+#world.quick{transition:--ax .75s var(--e),--ay .75s var(--e),--ar .75s var(--e)}
+#world.quick .orb{transition:transform .75s var(--e),opacity .5s ease}
+#world.quick .lab{transition:transform .75s var(--e),opacity .4s ease,filter .75s var(--e)}
+#world.quick .sky,#world.quick .orbs,#world.quick .atmo{transition:transform .75s var(--e),opacity .5s}
+#world.quick .title .growth-inner>*{animation:none!important;transition:transform .42s var(--e),opacity .3s ease,filter .3s ease!important;transition-delay:0s!important}
+#world.quick .biz .sheet{transition:transform .4s cubic-bezier(.7,0,.84,0),opacity .3s ease}
+#world.quick .biz.on .sheet{transition:transform 1s cubic-bezier(.16,1,.3,1) .05s,opacity .55s ease .05s}
+/* 사업 상세 소개 문구: 줄은 biz.js에서 의미 단위로 나눠 둔다. 좁은 화면에서 한 줄이 넘치면 띄어쓰기에서만 꺾는다 */
+#world .biz .bh p.d{max-width:none;word-break:keep-all;text-wrap:pretty}
+/* 사업 상세 화면+글 구역(feat): 화면은 문구가 말하는 패널만 16:10으로 잘라 쓴다(사이드바·빈 상태 제외, UI 중간을 자르지 않음, 원본은 그대로 두고 biz-*.jpg 사본). 실제 화면(정면, AGY 피드백 #09: 읽는 화면은 기울이지 않는다) + 의미 단위로 나눈 제목·글 */
+#world .biz .feat{display:grid;gap:120px}
+#world .biz .feat>.k{margin-bottom:-80px}
+#world .biz .feat article{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:64px;align-items:center}
+#world .biz .feat article.r figure{order:2}
+#world .biz .feat .img{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.12);transition:transform .9s var(--e),box-shadow .9s var(--e);box-shadow:0 40px 120px -40px rgba(87,84,255,.45)}
+#world .biz .feat article:hover .img{transform:translateY(-6px);box-shadow:0 50px 140px -40px rgba(87,84,255,.55)}
+/* 화면 틀(솔트룩스 루시아·스파르타빌더스 실측 기준): 모든 장 같은 4:3 단색 판 위에 화면을 정면으로, 왼쪽 위 모서리만 보이고 오른쪽·아래는 판 밖으로 잘린다. */
+#world .biz .feat .img{position:relative;aspect-ratio:4/3;background:#1c1b3a}
+#world .biz .feat .img img,#world .biz .feat .img video{position:absolute;left:7%;top:9%;width:108%;height:100%;object-fit:cover;object-position:0 0;display:block;border-radius:10px 0 0 0;box-shadow:0 20px 60px -20px rgba(0,0,0,.6)}
+#world .biz .feat h3{margin:0 0 18px;word-break:keep-all}
+#world .biz .feat .tx p{margin:0;color:rgba(255,255,255,.7);word-break:keep-all}
+#world .biz .rows li p:empty{display:none}
+@media (max-width:640px){
+  #world .biz .feat{gap:72px}#world .biz .feat>.k{margin-bottom:-40px}
+  #world .biz .feat article{grid-template-columns:1fr;gap:24px}
+  #world .biz .feat article.r figure{order:0}
+}
+/* 사진 구역: 21:9로 자르지 않고 사진 원래 비율 그대로(아카데미 강연 사진 머리가 잘려 보이던 것, 12/11 재환님) */
+#world .biz .photo .img{aspect-ratio:auto;max-width:1040px}
+#world .biz .photo .img img{height:auto}
+#world .biz .photo .img{width:min(1040px,100%)}
+#world .biz .photo .img img{width:100%;height:auto;max-height:78vh;object-fit:cover;object-position:50% 30%}
+/* 브랜드 제품 문구의 의도한 줄바꿈(lib/brands.js item의 \n) */
+#world .biz .cases span,#world .deck .txt .t{white-space:pre-line}
+/* 상세끼리 바꾸기(12/11 재환님): 첫 화면을 거치지 않고 구체는 천천히 옆으로 바뀌고, 글은 위로 빠졌다가 새 글이 아래에서 올라온다 */
+#world.xf .orb{transition:transform 1.9s var(--e),opacity 1.3s ease}
+#world.xf .orbs,#world.xf .atmo{transition:transform 1.9s var(--e),opacity 1.3s}
+#world .biz.on.swap .sheet{transform:perspective(1400px) translate3d(0,-60px,-240px) rotateX(12deg);opacity:0;transition:transform .75s cubic-bezier(.55,0,.75,.2),opacity .6s ease}
+#world .biz.on.enter .sheet{transform:perspective(1400px) translate3d(0,22vh,-260px) rotateX(-14deg);opacity:0;transition:none}
+#world.xf .biz.on .sheet{transition:transform 1.5s cubic-bezier(.16,1,.3,1) .25s,opacity 1s ease .3s}

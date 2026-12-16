@@ -3,10 +3,91 @@
     {
       "source": "/robots.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain" },
-        { "key": "Content-Disposition", "value": "inline" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "sangsaeng-draft-flex.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "flex.aisangsaeng.com"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/ko/",
+      "statusCode": 301
+    },
+    {
+      "source": "/about.html",
+      "destination": "/ko/company/",
+      "statusCode": 301
+    },
+    {
+      "source": "/we-are.html",
+      "destination": "/ko/company/ceo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/agents.html",
+      "destination": "/ko/business/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/work.html",
+      "destination": "/ko/projects/",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/ko/contact/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ko/business/",
+      "destination": "/ko/business/marketing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/business/",
+      "destination": "/en/business/marketing/",
+      "statusCode": 301
     }
   ]
 }
