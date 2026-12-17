@@ -29,7 +29,7 @@
       { t: 'proj', label: '프로젝트', items: ['bpv', 'ttts', 'kacin'] },
     ] },
     ax: { slot: 'home-ax' },
-    academy: { slug: 'academy', lead: ['피드스페라를 만들고 실무에 쓰면서', '익힌 AI 활용법을', '기업 강연과 교육으로 나눕니다.', '정성현 대표가 직접 강연합니다.'], blocks: [
+    academy: { slug: 'academy', lead: ['FEEDSPERA를 만들고 실무에 쓰면서', '익힌 AI 활용법을', '기업 강연과 교육으로 나눕니다.', '정성현 대표가 직접 강연합니다.'], blocks: [
       { t: 'rows', label: '교육 과정', rows: [['01', 'AI 업무 기초', '조사·문서·보고 업무 AI 활용'], ['02', '커머스 실무 AI', '상품 기획, 상세페이지, 채널 운영 AI 적용'], ['03', 'AI 에이전트 도입 워크숍', '사내 반복 업무의 AI 에이전트 전환 실습']] },
       { t: 'rows', label: '운영 방식', rows: [['대상', '', '브랜드사·유통사 실무자, AI 도입을 검토하는 기업'], ['방식', '', '기업 출강, 소규모 워크숍'], ['기간', '', '1일 과정 ~ 4주 과정']] },
     ] },
@@ -40,7 +40,7 @@
         hoidR: { label: '실제 사례 · HOID AeroFusion', title: '기획·수입·유통에서 판매까지', scope: '공기청정기, 무선청소기, 스마트TV, 제습기 라인업의 제품 개발 참여부터 판매까지 수행.', alt: '' },
       } },
       { t: 'rows', label: '채널 운영', rows: [['01', '채널별 상세페이지', '채널 규격별 상세페이지 및 대표 이미지 제작'], ['02', '기획전·프로모션', '시즌 기획전 및 채널 프로모션 운영'], ['03', '리뷰·CS 관리', '리뷰 응대 및 고객 문의 관리'], ['04', '재고·정산', '재고 관리 및 채널별 정산']] },
-      // CRM 자동화 사이트 화면(피드스페라 아님, 재환님 12-11). 주문번호·상품명·수령인·송장번호·이메일은 모자이크.
+      // CRM 자동화 사이트 화면(FEEDSPERA 아님, 재환님 12-11). 주문번호·상품명·수령인·송장번호·이메일은 모자이크.
       { t: 'feat', label: 'CRM 자동화', items: [
         ['/images/loops/gift-loop.mp4', '선물 운영센터 실제 화면 녹화. 카카오톡 선물하기 판매 현황과 브랜드별 보기, 상태별 주문 목록. 금액·건수·주문번호·상품명·송장 정보는 가림', ['선물하기 판매를', '브랜드별로 봅니다'], ['카카오톡 선물하기의 주문과 매출,', '배송 진행과 주문 상태를', '브랜드별로 한 화면에서 확인합니다.']],
         ['/images/loops/crm-loop.mp4', 'LASTBUTTON 주문·발주 관리 실제 화면 녹화. 제품·재고 현황에서 발주와 송장 단계, 출고 진행 상태별 주문 목록으로 이어짐. 수량·건수·주문번호·상품명·수령인은 가림', ['재고부터 송장까지', '한 화면에서'], ['재고와 판매처 주문, 직접 발주,', '3PL 송장과 출고 진행을', '한 화면에서 관리합니다.']],
@@ -63,14 +63,16 @@
   // 브랜드·입점 채널 띠. React components/pages/MarkLoop.jsx와 같은 마크업(app/custom.css의 mloop 규칙). 목록은 marks.js(원천 lib/channels.js·lib/brands.js에서 생성).
   function loop(groups) {
     const cell = (it, hid) => {
-      const inner = it.logo ? `<img src="${it.logo}" alt="${it.href ? '' : esc(it.name)}" loading="lazy">` : `<span>${esc(it.name)}</span>`;
+      const img = (src, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="${it.href ? '' : esc(it.name)}" loading="lazy">`;
+      const inner = !it.logo ? `<span>${esc(it.name)}</span>` : it.logoLight ? img(it.logo, 'theme-dark-only') + img(it.logoLight, 'theme-light-only') : img(it.logo);
       return `<li class="mloop-cell">${it.href ? `<a href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(it.linkLabel || it.name)}"${hid ? ' tabindex="-1"' : ''}>${inner}</a>` : `<div>${inner}</div>`}</li>`;
     };
     const lap = (g, hid) => `<ul${hid ? ' aria-hidden="true"' : ` aria-label="${esc(g.label)}"`}><li class="mloop-word" aria-hidden="true"><b>${esc(g.word)}</b><small><i></i>${String(g.items.length).padStart(2, '0')} ${esc(g.unit)}</small></li>${g.items.map(it => cell(it, hid)).join('')}</ul>`;
     return `<div class="mloop">${groups.map((g, i) => `<div class="mloop-view"><div class="mloop-track${i % 2 ? ' mloop-rev' : ''}" style="animation-duration:${Math.max(30, (g.items.length + 3) * 3.4)}s">${lap(g)}${lap(g, true)}</div></div>`).join('')}</div>`;
   }
   // feat 화면 자리에 .mp4를 주면 같은 이름 .jpg를 포스터로 쓰는 무음 반복 영상으로 그린다(실제 화면 녹화, AGY #06·#10).
-  function block(b, p, PROJ, L) {
+  // slug: 사업 slug. 프로젝트 칸은 id "<slug>-projects"를 단다 → 주소 /ko/#marketing-projects가 이 칸을 가리킨다(world.js가 열고, 행사 상세 EventHead.jsx가 돌아오는 곳).
+  function block(b, p, PROJ, L, slug) {
     const head = b.label ? `<p class="type-eyebrow k">${esc(b.label)}</p>` : '';
     if (b.t === 'rows') return `<section class="blk rows">${head}<ol>${b.rows.map(r => `<li><b class="n">${esc(r[0])}</b><h3 class="type-h3">${esc(r[1] || r[0])}</h3><p class="type-body">${esc(r[2])}</p></li>`).join('')}</ol>${b.note ? `<p class="type-small note">${esc(b.note)}</p>` : ''}</section>`;
     if (b.t === 'cases') {
@@ -90,7 +92,7 @@
     if (b.t === 'feat') return `<section class="blk feat">${head}${b.items.map((x, i) => `<article class="${i % 2 ? 'r' : ''}"><figure><div class="img">${/\.mp4$/.test(x[0]) ? `<video src="${x[0]}" poster="${x[0].replace(/\.mp4$/, '.jpg')}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(x[1])}"></video>` : `<img src="${x[0]}" alt="${esc(x[1])}" loading="lazy">`}</div></figure><div class="tx"><h3 class="type-h2">${x[2].map(esc).join('<br>')}</h3><p class="type-body">${x[3].map(esc).join('<br>')}</p></div></article>`).join('')}</section>`;
     if (b.t === 'photo') return `<section class="blk photo"><figure><div class="img"><img src="${b.img}" alt="${esc(b.alt)}"></div><figcaption class="type-small">${esc(b.cap)}</figcaption></figure></section>`;
     if (b.t === 'logos') return `<section class="blk logos">${head}${loop(window.WMARKS?.[L]?.channels || [])}</section>`;
-    if (b.t === 'proj') return `<section class="blk proj">${head}<ul>${b.items.map(k => { const x = PROJ[k]; return `<li><a href="${x[2]}"><b class="type-h3">${esc(x[0])}</b><span class="type-body">${esc(x[1])}</span><small class="type-small">${esc(x[4])}</small><i aria-hidden="true">→</i></a></li>`; }).join('')}</ul></section>`;
+    if (b.t === 'proj') return `<section class="blk proj" id="${slug}-projects">${head}<ul>${b.items.map(k => { const x = PROJ[k]; return `<li><a href="${x[2]}"><b class="type-h3">${esc(x[0])}</b><span class="type-body">${esc(x[1])}</span><small class="type-small">${esc(x[4])}</small><i aria-hidden="true">→</i></a></li>`; }).join('')}</ul></section>`;
     return '';
   }
   // world.js가 사업(p: world.js P 항목)과 버튼 클래스를 넘긴다.
@@ -105,7 +107,7 @@
       <div class="row">${p.inquiry === false ? '' : `<a class="${btn.w}" href="/${L}/contact/">${tx.inquiry}</a>`}${p.cases ? `<button class="${btn.d}" data-deck="${p.id}">${btn.cases[p.id]}</button>` : ''}</div></div>
       <span class="cue" aria-hidden="true"><i></i></span></section>`;
     const end = `<section class="blk bend"><p class="type-eyebrow k">${p.n} / 0${N}</p><h2 class="type-display">${esc(p.name)}</h2><div class="row"><a class="${btn.w}" href="/${L}/contact/">${tx.inquiry}</a><a class="${btn.d}" href="/${L}/business/${d.slug}/">${tx.more}</a></div></section>`;
-    return `<div class="sheet">${hero}<div class="body">${d.blocks.map(b => block(b, p, proj, L)).join('')}${end}</div></div>`;
+    return `<div class="sheet">${hero}<div class="body">${d.blocks.map(b => block(b, p, proj, L, d.slug)).join('')}${end}</div></div>`;
   }
-  window.WBiz = { html, has: id => !!D[id] };
+  window.WBiz = { html, has: id => !!D[id], slug: id => D[id]?.slug };
 })();

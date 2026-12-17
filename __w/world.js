@@ -1,6 +1,6 @@
 (() => {
   // 상생 월드 2차: 클릭에만 반응(mousemove·wheel·scroll 리스너 없음).
-  // 그림은 FeedSpera 앱 코드 그대로: 오브(thinking-orbs, orb.js), LUMEN 점 얼굴(particle.js), 우주 바탕(cosmos.jsx), 점이 얼굴로 모이는 움직임(lumen-intro.jsx).
+  // 그림은 FEEDSPERA 앱 코드 그대로: 오브(thinking-orbs, orb.js), LUMEN 점 얼굴(particle.js), 우주 바탕(cosmos.jsx), 점이 얼굴로 모이는 움직임(lumen-intro.jsx).
   // 문구는 사이트에 이미 있는 것만. 새 문구 자리(T.*)는 애지에게 받아 바꾼다.
   const T = { insight: '인사이트', close: '← 메인', back: '사업 분야', cases: { branding: '브랜드', ax: '프로젝트' }, inquiry: '비즈니스 문의' };
   // 영어 홈(/en)이면 en.js(window.WEN)의 문구로 덮는다. html lang은 늘 ko라, 홈을 감싼 <div lang>을 본다.
@@ -19,11 +19,11 @@
       desc:'브랜드 방향 설정부터 상세페이지·패키지·SNS 콘텐츠 제작까지 상생이 직접 맡습니다. 인플루언서 협업과 오프라인 행사도 현장에서 직접 운영합니다.',
       items:[['브랜딩·기획','브랜드 방향 설정, 콘텐츠 및 고객 경험을 설계합니다.'],['디자인·커뮤니케이션','상세페이지, 패키지, SNS 콘텐츠를 제작합니다.'],['인플루언서 협업','협업 기획과 제작, 현장 파트너 조율을 직접 수행합니다.']],
       cases:WM.ko.cases },
-    { id:'ax', n:'02', name:'AX · FeedSpera', state:'connecting',
-      desc:'브랜딩과 유통을 해 온 상생이 직접 만든 AI, 피드스페라입니다. 시장 조사부터 상세페이지, 제품 이미지, 숏폼 영상까지 만들고 마지막 판단과 검수는 담당자가 합니다.',
+    { id:'ax', n:'02', name:'AX · FEEDSPERA', state:'connecting',
+      desc:'브랜딩과 유통을 해 온 상생이 직접 만든 AI, FEEDSPERA입니다. 시장 조사부터 상세페이지, 제품 이미지, 숏폼 영상까지 만들고 마지막 판단과 검수는 담당자가 합니다.',
       cases:[['카드뉴스 자동화','/images/work/content-detail.jpg','기획·카피·시안·검수'],['영업지원 CRM','/images/work/crm-leads.jpg','리드 분류·상담 기록·후속 관리'],['생성 이력','/images/work/content-history.jpg','제작 기록 관리']] },
     { id:'academy', n:'03', name:'AI 아카데미', state:'listening',
-      desc:'피드스페라를 만들고 실무에 쓰면서 익힌 AI 활용법을 기업 강연과 교육으로 나눕니다. 정성현 대표가 직접 강연합니다.',
+      desc:'FEEDSPERA를 만들고 실무에 쓰면서 익힌 AI 활용법을 기업 강연과 교육으로 나눕니다. 정성현 대표가 직접 강연합니다.',
       items:[['기업 강연','AI 전환 사례와 실무 적용 방법'],['실무 교육','상세페이지·콘텐츠 제작 자동화 실습']] },
     { id:'retail', n:'04', name:'유통', state:'solving',
       desc:'경쟁력 있는 브랜드를 찾아 국내 주요 온라인몰에 입점시키고 판매 운영까지 맡습니다.',
@@ -129,9 +129,12 @@
   ask.querySelector('.truncate').firstChild.textContent = items[0];
   $('.qs').innerHTML = items.map(s => `<button class="${NAVL}">${s}</button>`).join('');
 
-  // 우주 바탕: 앱 cosmos.jsx 그리기 그대로(한 번 그려 두는 바탕)
+  // 테마 색(app/theme.css의 --world-*). 라이트는 FEEDSPERA 라이트 화면처럼 흰 바탕 위 먹색·남색 점이고, 테마가 바뀌면 다시 그린다(맨 아래 관찰).
+  const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // 우주 바탕: 앱 cosmos.jsx 그리기 그대로(한 번 그려 두는 바탕). 라이트에서는 옅은 회청색으로 그리고 큰 별 빛 번짐은 그리지 않는다(앱 라이트와 같음).
   function sky() {
     const canvas = $('.sky'), w_ = canvas.clientWidth, h = canvas.clientHeight; if (!w_) return;
+    const neb = tok('--world-nebula').split(/\s+/).map(Number), star = tok('--world-star').split(/\s+/).join(','), skyA = +tok('--world-sky-alpha'), starGlow = tok('--world-star-glow');
     const ratio = Math.min(devicePixelRatio || 1, 1.5); canvas.width = w_ * ratio; canvas.height = h * ratio;
     const ctx = canvas.getContext('2d'); ctx.scale(ratio, ratio); ctx.clearRect(0, 0, w_, h);
     let seed = 4076; const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -144,14 +147,14 @@
       const band = Math.exp(-Math.pow((ny - (.84 - nx * .62 + .07 * Math.sin(nx * 9))) / .10, 2));
       const second = Math.exp(-Math.pow((ny - (.08 + nx * .52)) / .17, 2)) * .35;
       const a = Math.max(0, n - .32) ** 1.7 * (band + second) * 185, index = (y * 480 + x) * 4;
-      pixels.data[index] = 170; pixels.data[index + 1] = 178; pixels.data[index + 2] = 190; pixels.data[index + 3] = a;
+      pixels.data[index] = neb[0]; pixels.data[index + 1] = neb[1]; pixels.data[index + 2] = neb[2]; pixels.data[index + 3] = a * skyA;
     }
     tc.putImageData(pixels, 0, 0); ctx.drawImage(texture, 0, 0, w_, h);
     const count = Math.min(2200, Math.round(w_ * h / 650));
     for (let i = 0; i < count; i++) {
       const x = random() * w_, y = random() * h, r = random(), size = r > .985 ? 1.2 : .25 + r * .45;
-      ctx.fillStyle = `rgba(226,232,241,${.10 + random() * .38})`; ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
-      if (r > .995) { const glow = ctx.createRadialGradient(x, y, 0, x, y, 8); glow.addColorStop(0, '#e6eaff55'); glow.addColorStop(1, '#e6eaff00'); ctx.fillStyle = glow; ctx.fillRect(x - 8, y - 8, 16, 16); }
+      ctx.fillStyle = `rgba(${star},${(.10 + random() * .38) * skyA})`; ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+      if (r > .995 && starGlow !== 'transparent') { const glow = ctx.createRadialGradient(x, y, 0, x, y, 8); glow.addColorStop(0, starGlow); glow.addColorStop(1, starGlow.slice(0, 7) + '00'); ctx.fillStyle = glow; ctx.fillRect(x - 8, y - 8, 16, 16); }
     }
   }
 
@@ -230,8 +233,14 @@
     const active = st.s === 'in' && st.p === 'ax' && !biz.classList.contains('swap');
     window.dispatchEvent(new CustomEvent('wbiz', { detail: slot ? { slot, active } : null }));
   }
+  // 주소 #<사업 slug>-<칸>(예: #marketing-projects) = 그 사업 상세의 그 칸(biz.js가 칸에 같은 id를 단다). 행사 상세의 '프로젝트 목록'이 이 주소로 온다.
+  // 이 주소로 들어오면 첫 화면을 거치지 않고 그 사업 상세를 열어 그 칸으로 내린다(맨 아래 시작부). 상세 안 목록의 링크로 떠날 때는 지금 기록을 그 칸 주소로 바꿔
+  // 브라우저 뒤로가기도 같은 자리로 온다(클릭 처리). 그 사업 상세를 떠나면(홈·다른 사업·LUMEN·인사이트) 주소를 지운다(set). 방문 기록을 새로 쌓지 않는다.
+  const addrOf = () => { const id = decodeURIComponent(location.hash.slice(1)), p = id && P.find(q => { const s = window.WBiz?.slug(q.id); return s && id.startsWith(s + '-'); }); return p ? { p, id } : null; };
+  const syncAddr = () => { const a = addrOf(); if (a && !((st.s === 'in' || st.s === 'deep') && st.p === a.p.id)) history.replaceState(history.state, '', location.pathname + location.search); };
   const set = s => {
     st = { ...st, ...s };
+    syncAddr();
     layout();
     if (biz.querySelector('[data-slot]')) syncBizSlot();
   };
@@ -244,7 +253,9 @@
   function flightPos(f, sx, sy, tx, ty, g) { const vx = sx - tx, vy = sy - ty, r0 = Math.hypot(vx, vy), a = Math.atan2(vy, vx) + f.swirl * g * g * (3 - 2 * g); const r = r0 * (1 - g) * (1 + f.bulge * Math.sin(Math.PI * g)), n = Math.sin(g * f.freq * Math.PI + f.ph) * f.wob * Math.sin(Math.PI * g); const c = Math.cos(a), s = Math.sin(a); return [tx + c * r - s * n, ty + s * r + c * n]; }
   const fx = $('.fx'), ctx = fx.getContext('2d');
   const sprite = color => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, color); gr.addColorStop(.45, color); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return c; };
-  const white = sprite('#f4f8ff'), mint = sprite('#8ff0dc');
+  let white, mint, lumenBg; // 나는 점 그림·LUMEN 바탕색: 테마 색으로 만들고 테마가 바뀌면 새로 만든다
+  const paintTheme = () => { white = sprite(tok('--world-orb')); mint = sprite(tok('--world-dot-mint')); lumenBg = tok('--world-lumen-bg'); };
+  paintTheme();
   let dpr = 1, FW = 0, FH = 0, anim = null;
   function fxSize() { dpr = Math.min(2, devicePixelRatio || 1); FW = W(); FH = H(); fx.width = Math.round(FW * dpr); fx.height = Math.round(FH * dpr); }
   function run(draw, ms, done) {
@@ -315,14 +326,14 @@
         if (e < ZOOM + ORB) {
           // 0~1초: 작은 표시(입력 줄 자리)에서 가운데 큰 오브로 — 빨려 들어가는 렌즈 줌
           const z = easeInOut(clamp(e / ZOOM));
-          ctx.globalAlpha = clamp(e / 500); ctx.fillStyle = '#080c12'; ctx.fillRect(0, 0, FW, FH);
+          ctx.globalAlpha = clamp(e / 500); ctx.fillStyle = lumenBg; ctx.fillRect(0, 0, FW, FH);
           sphere(ox + (cx - ox) * z, oy + (cy - oy) * z, 14 + (R0 - 14) * z, e, 1, Math.sin(Math.PI * z) * .9);
           return;
         }
         const e2 = e - ZOOM - ORB;
         if (!morph) { const t = faceTargets(); morph = t ? buildMorph(t) : { dots: [], loose: [] }; }
         const m = clamp(e2 / MORPH_MS), settle = easeInOut(clamp((e2 - FACE_AT) / SETTLE_MS));
-        ctx.globalAlpha = 1 - settle; ctx.fillStyle = '#080c12'; ctx.fillRect(0, 0, FW, FH);
+        ctx.globalAlpha = 1 - settle; ctx.fillStyle = lumenBg; ctx.fillRect(0, 0, FW, FH);
         if (e2 >= FACE_AT && !faceEl.classList.contains('show')) faceEl.classList.add('show');
         if (e2 >= FACE_AT + 300) lumenEl.classList.add('ready');
         for (const d of morph.dots) { const q = at(d, m), a = q.a * (1 - settle); if (a < 0.01) continue; ctx.globalAlpha = a; ctx.drawImage(d.mint && q.g < .6 ? mint : white, q.X - q.s * 2, q.Y - q.s * 2, q.s * 4, q.s * 4); }
@@ -452,6 +463,7 @@
     const hc = t.closest('[data-hc]'); if (hc) { const i = +hc.dataset.hc, L = INS.length, f = ((hk % L) + L) % L; const d = Math.round((((i - hk) % L) + L * 1.5) % L - L / 2); return spin3(hk + (d || 1)); }
     const dkb = t.closest('[data-deck]'); if (dkb) return openDeck(dkb.dataset.deck);
     const cd = t.closest('[data-card]'); if (cd) return pickCard(cd);
+    const out = t.closest('.biz .blk[id] a[href]'); if (out) return void history.replaceState(history.state, '', '#' + out.closest('.blk[id]').id);
     const el = t.closest('[data-pl],[data-go],[data-back]'); if (!el) return;
     e.preventDefault();
     if (el.dataset.back !== undefined) { if (st.s === 'deep') return set({ s: 'in' }); if (st.s === 'in') return rise(); if (st.s === 'wiki') closeWiki(); return set({ s: 'home', p: null, c: st.p ? P.find(q => q.id === st.p).i : st.c }); }
@@ -467,7 +479,15 @@
   const onLogo = e => { if (!w.isConnected) return document.removeEventListener('click', onLogo, true); const a = e.target.closest('header a[aria-label]'); if (!a || a.getAttribute('href')?.replace(/\/$/, '') !== location.pathname.replace(/\/$/, '')) return; if (st.s !== 'home') { e.preventDefault(); toHome(); } };
   document.addEventListener('click', onLogo, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && w.isConnected && st.s === 'lumen') return closeLumen(); if (e.key !== 'Escape' || !w.isConnected) return; if (st.s === 'deep') set({ s: 'in' }); else if (st.s === 'in') rise(); });
+  // 주소가 사업 상세의 칸을 가리키면(위 addrOf) 그 상세를 연 채로 시작하고 그 칸을 사업 탭·돌아가기 줄 바로 아래에 맞춘다(두 줄의 실제 아래 끝 + 48, 휴대폰은 두 줄).
+  // 브라우저도 주소의 #id로 그 칸을 한 번 더 스크롤하므로(문서 다 읽은 뒤) 같은 값을 scroll-margin-top으로 주어 두 스크롤이 같은 자리에 멈추게 한다.
+  const start = addrOf();
+  if (start) { st = { s: 'in', p: start.p.id, c: start.p.i }; w.classList.add('lift'); renderBiz(start.p); }
   sky(); layout();
+  if (start) { const el = biz.querySelector(`[id="${CSS.escape(start.id)}"]`); if (el) { let y = 0; for (let e = el; e && e !== biz; e = e.offsetParent) y += e.offsetTop; const gap = Math.max($('.nav').getBoundingClientRect().bottom, $('.back').getBoundingClientRect().bottom) - biz.getBoundingClientRect().top + 48; el.style.scrollMarginTop = gap + 'px'; biz.scrollTop = Math.max(0, y - gap); scrolled(); } }
+  // 테마가 바뀌면 바탕을 다시 그리고 점 그림을 새로 만든다. 오브(orb.js)·LUMEN 얼굴(particle.js)은 그릴 때마다 테마 색을 읽는다.
+  const themeWatch = new MutationObserver(() => { if (!w.isConnected) return themeWatch.disconnect(); sky(); paintTheme(); });
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   P.forEach(p => { p.orb = makeOrb(p.el.querySelector('canvas'), { state: p.state, base: 1000 }); });
   // 점 수·크기는 지금 화면에 보이는 크기(view)를 따른다. 목표 크기로 바로 바꾸면 옆 구체가 누르는 순간 지평선 무늬로 바뀐 채 커지기만 해서,
   // 움직이는 동안 매 장면 실제 크기(transform 비율)를 읽어 무늬가 크기와 함께 자연스럽게 바뀌게 한다(12/11 재환님).

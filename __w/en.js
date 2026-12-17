@@ -10,11 +10,11 @@
         desc: 'We handle it all in-house, from brand positioning and target strategy to planning, design, content production and influencer collaboration.',
         items: [['Branding & Planning', 'Brand direction, content and customer experience design.'], ['Design & Communication', 'Product pages, packaging and social content.'], ['Influencer Collaboration', 'Campaign planning, production and on-site partner coordination.']],
         cases: window.WMARKS.en.cases },
-      ax: { name: 'AX · FeedSpera',
-        desc: 'FeedSpera, the AI developed by Sangsaeng, cuts the time and cost of producing product pages, product images and short-form video.',
+      ax: { name: 'AX · FEEDSPERA',
+        desc: 'FEEDSPERA, the AI developed by Sangsaeng, cuts the time and cost of producing product pages, product images and short-form video.',
         cases: [['Card news automation', '/images/work/content-detail.jpg', 'Planning, copy, drafts and review'], ['Sales support CRM', '/images/work/crm-leads.jpg', 'Lead sorting, consultation records and follow-up'], ['Generation history', '/images/work/content-history.jpg', 'Production records']] },
       academy: { name: 'AI Academy',
-        desc: 'We share practical AI know-how gained from building and applying FeedSpera through corporate lectures and training, led by CEO Seonghyun Jeong.',
+        desc: 'We share practical AI know-how gained from building and applying FEEDSPERA through corporate lectures and training, led by CEO Seonghyun Jeong.',
         items: [['Corporate talks', 'AI transformation cases and how to apply them'], ['Hands-on training', 'Practice automating product pages and content production']] },
       retail: { name: 'Distribution',
         desc: 'We source competitive brands and manage listing and sales operations across major Korean retail channels.',
@@ -96,7 +96,7 @@
           { t: 'brands', label: 'Brands' },
           { t: 'proj', label: 'Projects', items: ['bpv', 'ttts', 'kacin'] },
         ] },
-        academy: { slug: 'academy', lead: 'We share practical AI know-how gained from building and applying FeedSpera through corporate lectures and training, led by CEO Seonghyun Jeong.', blocks: [
+        academy: { slug: 'academy', lead: 'We share practical AI know-how gained from building and applying FEEDSPERA through corporate lectures and training, led by CEO Seonghyun Jeong.', blocks: [
           { t: 'rows', label: 'Courses', rows: [['01', 'AI Fundamentals', 'AI for research, documentation, and reporting'], ['02', 'AI for Commerce', 'AI for product planning, product pages, and channel operations'], ['03', 'AI Agent Workshop', 'Converting repetitive in-house workflows into AI agents']] },
           { t: 'rows', label: 'Format', rows: [['For', '', 'Brand and retail practitioners, companies considering AI'], ['Format', '', 'On-site corporate training, small workshops'], ['Length', '', 'One day to four weeks']] },
         ] },
