@@ -106,9 +106,9 @@
   w.innerHTML = `<div class="stage"><canvas class="sky"></canvas><div class="glow atmo"></div><div class="orbs"></div><div class="title"></div></div>
     <button class="back ${NAVL}" data-back></button>
     <div class="biz" tabindex="-1" aria-live="polite"></div>
-    <div class="deck"><div class="bg"></div><div class="txt"><p class="type-small k t"></p><h2 class="type-display t"></h2><p class="type-lead t"></p><div class="t"><a class="${BTN_W}" href="/${LANG}/contact/">${T.inquiry}</a> <a class="${NAVL} dgo" target="_blank" rel="noopener noreferrer" hidden></a></div></div><div class="row"></div><div class="bar"><b class="no"></b><i><b></b></i><span class="type-nav tot"></span></div></div>
+    <div class="deck"><div class="bg"></div><div class="txt"><p class="type-small k t"></p><h2 class="type-display t"></h2><p class="type-lead t"></p><div class="t"><a class="${BTN_W}" href="/${LANG}/contact/">${T.inquiry}</a> <span class="dgo"></span></div></div><div class="row"></div><div class="bar"><b class="no"></b><i><b></b></i><span class="type-nav tot"></span></div></div>
     <section class="wiki"><div class="txt"><p class="type-eyebrow k">${WIKI.k}</p><h2 class="type-display">${T.insight}</h2><p class="type-lead d">${WIKI.lead}</p></div>
-      <div class="helix"><div class="spin">${INS.map((c, i) => `<button class="hc${c[3] ? ' ph' : i % 3 === 0 ? ' red' : ''}" data-hc="${i}" style="--i:${i}">${c[3] ? `<img src="${c[3]}" alt="">` : ''}<span><small class="type-small">${c[0]}</small><b>${c[1]}</b><em>${c[2]}</em></span></button>`).join('')}</div></div></section>
+      <div class="helix"><div class="spin"></div></div></section>
     <section class="lumen" aria-label="LUMEN"><div class="face"></div><div class="name late">LUMEN</div>
       <div class="ask late"></div><div class="qs late"></div><button class="close late ${NAVL}" data-lclose>${T.close}</button></section>
     <canvas class="fx"></canvas>
@@ -356,6 +356,9 @@
   // 나선은 끝이 없다: 카드마다 지금 카드(k)에서 가장 가까운 자리(--i)를 다시 잡아 50장이 계속 돈다.
   function spin3(k) { hk = k; $('.spin').style.setProperty('--k', k); const L = INS.length; w.querySelectorAll('.hc').forEach(e => { const d = (((+e.dataset.hc - k) % L) + L * 1.5) % L - L / 2; e.style.setProperty('--i', k + d); const a = ((d * 30) % 360 + 360) % 360; e.classList.toggle('back', a > 95 && a < 265); e.classList.toggle('front', Math.abs(d) < .5); e.classList.toggle('far', Math.abs(d) > 5.5); }); }
   function openWiki() {
+    // 첫 화면에서 숨겨진 인사이트 사진을 모두 받지 않고, 입장 애니메이션이 시작될 때 한 번 준비한다.
+    const spin = wiki.querySelector('.spin');
+    if (!spin.firstChild) spin.innerHTML = `${INS.map((c, i) => `<button class="hc${c[3] ? ' ph' : i % 3 === 0 ? ' red' : ''}" data-hc="${i}" style="--i:${i}">${c[3] ? `<img${WIMG.attrs(c[3])} alt="">` : ''}<span><small class="type-small">${c[0]}</small><b>${c[1]}</b><em>${c[2]}</em></span></button>`).join('')}`;
     const hz = horizon(), rand = seeded(9);
     const src = Array.from({ length: 900 }, () => { const a = -Math.PI / 2 + (rand() - .5) * 1.3, rr = hz.d / 2 * (1 - rand() * .04); return [hz.x + Math.cos(a) * rr, hz.y + Math.sin(a) * rr]; }).filter(([x, y]) => x > 0 && x < W() && y < H());
     set({ s: 'wiki' }); wiki.classList.add('on'); wiki.classList.remove('shown'); spin3(5);
@@ -383,21 +386,22 @@
   function deckRender(swap) {
     const p = P.find(q => q.id === dk.p), c = p.cases[dk.i], n = p.cases.length;
     const put = () => {
-      deck.querySelector('.bg').innerHTML = `<img src="${c[1]}" alt="">`;
+      deck.querySelector('.bg').innerHTML = `<img${WIMG.attrs(c[1])} alt="">`;
       const t = deck.querySelectorAll('.txt .t'); t[0].textContent = p.name; t[1].textContent = c[0]; t[2].textContent = c[2]; t[3].hidden = p.inquiry === false && !c[3];
       // 브랜드 사례면 판매 페이지 새 창 링크(AGY 피드백 #04, 원천 lib/brands.js url). 없으면 숨긴다.
-      { const g = deck.querySelector(".txt .dgo"); g.hidden = !c[3]; if (c[3]) { g.href = c[3]; g.textContent = (LANG === 'en' ? 'View brand >' : '브랜드 보기 >'); } t[3].firstElementChild.hidden = p.inquiry === false; }
+      // 링크는 주소가 있을 때만 만든다(href 없는 자리표시 <a>를 두지 않는다: 검색 로봇·Lighthouse crawlable-anchors).
+      { const g = deck.querySelector(".txt .dgo"); g.replaceChildren(); if (c[3]) { const a = document.createElement('a'); a.className = NAVL; a.href = c[3]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = (LANG === 'en' ? 'View brand >' : '브랜드 보기 >'); g.append(a); } t[3].firstElementChild.hidden = p.inquiry === false; }
       deck.querySelector('.no').textContent = String(dk.i + 1).padStart(2, '0'); deck.querySelector('.tot').textContent = String(n).padStart(2, '0');
       deck.querySelector('.bar i b').style.width = ((dk.i + 1) / n * 100) + '%';
       const rest = Array.from({ length: n - 1 }, (_, k) => (dk.i + 1 + k) % n);
-      deck.querySelector('.row').innerHTML = rest.map(j => `<button class="c" data-card="${j}"><img src="${p.cases[j][1]}" alt=""><span class="type-nav"><small class="type-small">${String(j + 1).padStart(2, '0')}</small>${p.cases[j][0]}</span></button>`).join('');
+      deck.querySelector('.row').innerHTML = rest.map(j => `<button class="c" data-card="${j}"><img${WIMG.attrs(p.cases[j][1])} alt=""><span class="type-nav"><small class="type-small">${String(j + 1).padStart(2, '0')}</small>${p.cases[j][0]}</span></button>`).join('');
     };
     if (swap) { deck.classList.add('swap'); setTimeout(() => { put(); deck.classList.remove('swap'); }, 350); } else put();
   }
   function openDeck(id) { dk = { p: id, i: 0 }; deckRender(false); set({ s: 'deep' }); }
   function pickCard(btn) {
     const j = +btn.dataset.card, p = P.find(q => q.id === dk.p), b = wrect(), r = btn.getBoundingClientRect();
-    const f = document.createElement('div'); f.className = 'fly'; f.innerHTML = `<img src="${p.cases[j][1]}" alt="">`;
+    const f = document.createElement('div'); f.className = 'fly'; f.innerHTML = `<img${WIMG.attrs(p.cases[j][1])} alt="">`;
     Object.assign(f.style, { left: r.left - b.left + 'px', top: r.top - b.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '16px' });
     deck.insertBefore(f, deck.querySelector('.txt')); btn.classList.add('gone');
     [...deck.querySelectorAll('.row .c')].forEach(c => { if (c !== btn) c.style.transform = `translateX(-${r.width + 22}px)`; });

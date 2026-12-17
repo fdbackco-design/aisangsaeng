@@ -63,7 +63,7 @@
   // 브랜드·입점 채널 띠. React components/pages/MarkLoop.jsx와 같은 마크업(app/custom.css의 mloop 규칙). 목록은 marks.js(원천 lib/channels.js·lib/brands.js에서 생성).
   function loop(groups) {
     const cell = (it, hid) => {
-      const img = (src, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="${it.href ? '' : esc(it.name)}" loading="lazy">`;
+      const img = (src, cls) => `<img${cls ? ` class="${cls}"` : ''}${WIMG.attrs(src)} alt="${it.href ? '' : esc(it.name)}" loading="lazy">`;
       const inner = !it.logo ? `<span>${esc(it.name)}</span>` : it.logoLight ? img(it.logo, 'theme-dark-only') + img(it.logoLight, 'theme-light-only') : img(it.logo);
       return `<li class="mloop-cell">${it.href ? `<a href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(it.linkLabel || it.name)}"${hid ? ' tabindex="-1"' : ''}>${inner}</a>` : `<div>${inner}</div>`}</li>`;
     };
@@ -82,15 +82,15 @@
       return `<section class="blk cases n${media.length}">${head}<div class="grid">${media.map(m => {
         const c = b.copy[m.id];
         assertCaseCopy(c, m.id, p.id);
-        return `<figure><div class="img"><img src="${esc(m.src)}" alt="${esc(c.alt)}" loading="lazy"></div><figcaption><small class="type-small">${esc(c.label)}</small><b class="type-h3">${esc(c.title)}</b><span class="type-body">${esc(c.scope)}</span></figcaption></figure>`;
+        return `<figure><div class="img"><img${WIMG.attrs(m.src)} alt="${esc(c.alt)}" loading="lazy"></div><figcaption><small class="type-small">${esc(c.label)}</small><b class="type-h3">${esc(c.title)}</b><span class="type-body">${esc(c.scope)}</span></figcaption></figure>`;
       }).join('')}</div></section>`;
     }
     // 브랜드 카드: 판매 페이지(c[3], 원천 lib/brands.js url)가 있으면 카드 전체가 새 창 링크, 아래에 '브랜드 보기 >'(AGY 피드백 #04).
     if (b.t === 'brands') { const go = L === 'en' ? 'View brand' : '브랜드 보기', nw = L === 'en' ? ' (opens in a new tab)' : '(새 창)';
-      return `<section class="blk cases n4">${head}<div class="grid">${p.cases.map(c => { const inner = `<div class="img tall"><img src="${c[1]}" alt="" loading="lazy"></div><figcaption><b class="type-h3">${esc(c[0])}</b><span class="type-body">${esc(c[2])}</span>${c[3] ? `<em class="type-nav bgo">${go} &gt;</em>` : ''}</figcaption>`;
+      return `<section class="blk cases n4">${head}<div class="grid">${p.cases.map(c => { const inner = `<div class="img tall"><img${WIMG.attrs(c[1])} alt="" loading="lazy"></div><figcaption><b class="type-h3">${esc(c[0])}</b><span class="type-body">${esc(c[2])}</span>${c[3] ? `<em class="type-nav bgo">${go} &gt;</em>` : ''}</figcaption>`;
         return `<figure data-brand>${c[3] ? `<a href="${esc(c[3])}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c[0])} ${go}${nw}">${inner}</a>` : inner}</figure>`; }).join('')}</div></section>`; }
-    if (b.t === 'feat') return `<section class="blk feat">${head}${b.items.map((x, i) => `<article class="${i % 2 ? 'r' : ''}"><figure><div class="img">${/\.mp4$/.test(x[0]) ? `<video src="${x[0]}" poster="${x[0].replace(/\.mp4$/, '.jpg')}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(x[1])}"></video>` : `<img src="${x[0]}" alt="${esc(x[1])}" loading="lazy">`}</div></figure><div class="tx"><h3 class="type-h2">${x[2].map(esc).join('<br>')}</h3><p class="type-body">${x[3].map(esc).join('<br>')}</p></div></article>`).join('')}</section>`;
-    if (b.t === 'photo') return `<section class="blk photo"><figure><div class="img"><img src="${b.img}" alt="${esc(b.alt)}"></div><figcaption class="type-small">${esc(b.cap)}</figcaption></figure></section>`;
+    if (b.t === 'feat') return `<section class="blk feat">${head}${b.items.map((x, i) => `<article class="${i % 2 ? 'r' : ''}"><figure><div class="img">${/\.mp4$/.test(x[0]) ? `<video src="${x[0]}" poster="${WIMG.src(x[0].replace(/\.mp4$/, '.jpg'))}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(x[1])}"></video>` : `<img${WIMG.attrs(x[0])} alt="${esc(x[1])}" loading="lazy">`}</div></figure><div class="tx"><h3 class="type-h2">${x[2].map(esc).join('<br>')}</h3><p class="type-body">${x[3].map(esc).join('<br>')}</p></div></article>`).join('')}</section>`;
+    if (b.t === 'photo') return `<section class="blk photo"><figure><div class="img"><img${WIMG.attrs(b.img)} alt="${esc(b.alt)}" loading="lazy"></div><figcaption class="type-small">${esc(b.cap)}</figcaption></figure></section>`;
     if (b.t === 'logos') return `<section class="blk logos">${head}${loop(window.WMARKS?.[L]?.channels || [])}</section>`;
     if (b.t === 'proj') return `<section class="blk proj" id="${slug}-projects">${head}<ul>${b.items.map(k => { const x = PROJ[k]; return `<li><a href="${x[2]}"><b class="type-h3">${esc(x[0])}</b><span class="type-body">${esc(x[1])}</span><small class="type-small">${esc(x[4])}</small><i aria-hidden="true">→</i></a></li>`; }).join('')}</ul></section>`;
     return '';
