@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/1sni5vpco_zja.css","style"]
+:HL["/_next/static/chunks/2lgrsgjiz344p.css","style"]
 :HL["/_next/static/chunks/14os7x8ncg6yz.css","style"]
 :HL["/_next/static/chunks/1htpoh5x962-e.css","style"]
 :HL["https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css","style"]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"marketing","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"business","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"ko","h":112,"c":"$Q2"}]]
-0:{"b":"ET_HMm4wcIwYdLLjfmJiN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"PCa02DgfpH7GS0NdqISXi","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

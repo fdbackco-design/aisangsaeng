@@ -2,11 +2,21 @@
   "headers": [
     {
       "source": "/:area(admin|login|crm)/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/:lang(ko|en)/:area(admin|login|crm)/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/robots.txt",
@@ -57,6 +67,61 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/:path*/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "aisangsaeng.vercel.app"
+        }
+      ],
+      "destination": "https://www.aisangsaeng.com/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?:[^/]+/)*[^/.]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "aisangsaeng.vercel.app"
+        }
+      ],
+      "destination": "https://www.aisangsaeng.com/:path/",
+      "permanent": true
+    },
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "aisangsaeng.vercel.app"
+        }
+      ],
+      "destination": "https://www.aisangsaeng.com/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path*/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.aisangsaeng.com"
+        }
+      ],
+      "destination": "https://www.aisangsaeng.com/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?:[^/]+/)*[^/.]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.aisangsaeng.com"
+        }
+      ],
+      "destination": "https://www.aisangsaeng.com/:path/",
+      "permanent": true
+    },
     {
       "source": "/",
       "destination": "/ko/",
